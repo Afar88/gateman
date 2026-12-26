@@ -58,10 +58,21 @@ def already_known(excerpt: str) -> bool:
     return any((r[0] or "")[:80].lower() == key for r in rows)
 
 
+def _duty_note(learned: int, trick_names: list) -> str:
+    if learned == 0:
+        return ("Night duty: studied the new warnings. No new tricks tonight — "
+                "the ones I already know are still the ones being used.")
+    listing = "; ".join(trick_names[:5])
+    plural = "trick" if learned == 1 else "tricks"
+    return (f"Night duty: studied the new warnings. Learned {learned} new {plural}: {listing}. "
+            "The family is safer tonight.")
+
+
 def study() -> dict:
     memory = ScamMemory()
     learned = 0
     seen = 0
+    trick_names = []
     for name, url in SOURCES:
         feed = fetch_feed(url)
         if not feed:
@@ -84,6 +95,7 @@ def study() -> dict:
                 "scam_type": pat.get("kind", "studied"),
                 "explanation": pat.get("summary", ""),
             })
+            trick_names.append(pat.get("kind", "unknown trick"))
             learned += 1
 
     # night-duty log the morning briefing can read
@@ -94,7 +106,7 @@ def study() -> dict:
         )
         conn.execute(
             "INSERT INTO duty_log(ts,note) VALUES(?,?)",
-            (time.time(), f"Night duty: studied the new warnings. Learned {learned} new tricks."),
+            (time.time(), _duty_note(learned, trick_names)),
         )
         conn.commit()
     return {"learned": learned, "candidates": seen, "ts": time.time()}
