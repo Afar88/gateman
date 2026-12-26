@@ -30,9 +30,9 @@ described in it. For each, output a compact JSON object on its own line:
 Output ONLY the JSON lines, nothing else. If there is nothing new or useful, output nothing.
 
 FEED TEXT:
-\"\"\"
+###
 {feed}
-\"\"\""""
+###"""
 
 
 def fetch_feed(url: str) -> str:
@@ -66,7 +66,7 @@ def study() -> dict:
         feed = fetch_feed(url)
         if not feed:
             continue
-        raw = _call_gemini(EXTRACT_PROMPT.format(feed=feed))
+        raw = _call_gemini(EXTRACT_PROMPT.replace("{feed}", feed))
         for line in raw.splitlines():
             line = line.strip()
             if not line.startswith("{"):
