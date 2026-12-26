@@ -27,7 +27,8 @@ def draw_center(draw, y, text, fnt, fill, spacing=0):
 
 def alpha_compose(base, overlay, alpha):
     overlay = overlay.copy()
-    overlay.putalpha(int(255 * clamp(alpha)))
+    a = overlay.getchannel('A').point(lambda v: int(v * clamp(alpha)))
+    overlay.putalpha(a)
     base.alpha_composite(overlay)
 
 def stars_layer(seed=7, n=130):
@@ -77,39 +78,48 @@ def text_layer(lines):
 # ---------- SCENES ----------
 
 def scene_s1(t, dur):
-    img = Image.new('RGBA', (W, H), (8, 8, 10, 255))
-    # phone
-    pw, ph = 300, 560
-    px, py = (W - pw) // 2, (H - ph) // 2 - 10
-    pulse = 0.75 + 0.25 * math.sin(t * 2.2)
-    img.alpha_composite(radial_glow(W // 2, H // 2, 340, (90, 130, 200), 0.5 * pulse))
+    still = Image.open(os.path.join(SC, 'ai-phone-dark.png')).convert('RGBA')
+    # slow push-in toward the phone
+    z = lerp(1.05, 1.38, ease(clamp(t / dur)))
+    sw, sh = still.size
+    cw, ch = int(sw / z), int(sh / z)
+    # bias crop toward right-bottom where the phone is
+    cx = int((sw - cw) * 0.72)
+    cy = int((sh - ch) * 0.6)
+    crop = still.crop((cx, cy, cx + cw, cy + ch)).resize((W, H), Image.LANCZOS)
+    img = crop.copy()
+    # darken left half slightly for text legibility
+    shade = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shade)
+    for x in range(0, W // 2 + 200):
+        a = int(110 * (1 - x / (W // 2 + 200)))
+        sd.line([x, 0, x, H], fill=(0, 0, 0, a))
+    img.alpha_composite(shade)
+    # scam chips appearing with the narration
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([px, py, px + pw, py + ph], radius=36, fill=(18, 20, 26, 255), outline=(70, 74, 88, 255), width=3)
-    scr = [px + 14, py + 26, px + pw - 14, py + ph - 14]
-    d.rounded_rectangle(scr, radius=22, fill=(30, 34, 44, 255))
-    # incoming sms bubble + typewriter
-    scam = "URGENT: Your BVN has been suspended. Click the link to verify now — GTBank"
-    n = int(clamp((t - 1.2) / 3.6) * len(scam))
-    if n > 0:
-        bx, by = scr[0] + 18, scr[1] + 60
-        bw = scr[2] - scr[0] - 60
-        d.rounded_rectangle([bx, by, bx + bw, by + 150], radius=16, fill=(52, 58, 74, 255))
-        # wrap text
-        f = font(FR, 19)
-        words = scam[:n].split(' ')
-        lines, cur = [], ''
-        for w_ in words:
-            if d.textlength(cur + ' ' + w_, font=f) < bw - 28:
-                cur = (cur + ' ' + w_).strip()
-            else:
-                lines.append(cur); cur = w_
-        lines.append(cur)
-        for i, ln in enumerate(lines[:5]):
-            d.text((bx + 14, by + 14 + i * 26), ln, font=f, fill=(228, 232, 240, 255))
-    # red danger pulse at end
-    if t > dur - 2.2:
-        a = clamp((t - (dur - 2.2)) / 1.2) * 0.35
-        overlay = Image.new('RGBA', (W, H), (160, 30, 20, int(255 * a * (0.6 + 0.4 * math.sin(t * 6)))))
+    chips = [
+        ("\u201cYour account will be blocked.\u201d", 1.6),
+        ("\u201cYou have won a prize.\u201d", 3.9),
+        ("\u201cSend us the code we just sent you.\u201d", 5.6),
+    ]
+    f = font(FI, 33)
+    y0 = 210
+    for i, (txt, start) in enumerate(chips):
+        a = fadein(t, start, 0.8)
+        if a <= 0:
+            continue
+        tw = d.textlength(txt, font=f)
+        bx, by = 70, y0 + i * 108
+        chip = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        cd = ImageDraw.Draw(chip)
+        cd.rounded_rectangle([bx - 18, by - 14, bx + tw + 24, by + 46], radius=18,
+                             fill=(24, 30, 44, 215), outline=(90, 110, 160, 255), width=2)
+        cd.text((bx + 3, by), txt, font=f, fill=(200, 214, 245, 255))
+        alpha_compose(img, chip, a)
+    # cold glow pulse on the phone area at end
+    if t > dur - 1.8:
+        a = clamp((t - (dur - 1.8)) / 1.2) * 0.22
+        overlay = Image.new('RGBA', (W, H), (120, 150, 220, int(255 * a * (0.5 + 0.5 * math.sin(t * 7)))))
         img.alpha_composite(overlay)
     return img
 
@@ -128,51 +138,37 @@ def scene_s2(t, dur):
         alpha_compose(img, layer, min(a_in, a_out))
     return img
 
-GATE_STARS = stars_layer()
 def scene_s3(t, dur):
-    img = Image.new('RGBA', (W, H), DARKSKY + (255,))
-    # gradient sky
-    sky = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(sky)
-    for y in range(0, H, 4):
-        frac = y / H
-        c = tuple(int(lerp(a, b, frac)) for a, b in zip((10, 12, 30), (34, 26, 40)))
-        sd.rectangle([0, y, W, y + 4], fill=c + (255,))
-    img = sky
-    img.alpha_composite(GATE_STARS)
-    d = ImageDraw.Draw(img)
-    horizon = int(H * 0.68)
-    # wall
-    d.rectangle([0, horizon, W, H], fill=(120, 58, 38, 255))
-    d.rectangle([0, horizon, W, horizon + 10], fill=(150, 76, 50, 255))
-    # gate: arch + bars center-left
-    gx, gw, gh = 300, 300, 260
-    gy = horizon + (H - horizon) - gh - 30
-    d.rectangle([gx - 14, gy - 14, gx + gw + 14, H], fill=(90, 44, 30, 255))
-    for i in range(7):
-        bx = gx + i * (gw // 6)
-        d.rectangle([bx - 5, gy, bx + 5, horizon + (H - horizon) - 30], fill=(30, 24, 20, 255))
-    d.rectangle([gx - 8, gy + 60, gx + gw + 8, gy + 74], fill=(30, 24, 20, 255))
-    # lantern by the gate + glow
-    lx, ly = gx + gw + 90, gy + 30
-    pulse = 0.8 + 0.2 * math.sin(t * 1.8)
-    img.alpha_composite(radial_glow(lx, ly + 60, 200, AMBER, 0.9 * pulse))
-    lant = lantern_draw(110)
-    img.alpha_composite(lant, (lx - 55, ly))
-    # ground shadow line
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, H - 30, W, H], fill=(70, 34, 24, 255))
-    # text acts
-    f1 = font(FI, 44); f2 = font(FR, 30)
+    still = Image.open(os.path.join(SC, 'ai-gate-night.png')).convert('RGBA')
+    # slow lateral drift + slight zoom-out reveal
+    z = lerp(1.32, 1.12, ease(clamp(t / dur)))
+    sw, sh = still.size
+    cw, ch = int(sw / z), int(sh / z)
+    pan = lerp(0.15, 0.55, ease(clamp(t / dur)))
+    cx = int((sw - cw) * pan)
+    cy = int((sh - ch) * 0.35)
+    crop = still.crop((cx, cy, cx + cw, cy + ch)).resize((W, H), Image.LANCZOS)
+    img = crop.copy()
+    # readability gradient behind text zones
+    shade = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shade)
+    for y in range(0, 260):
+        sd.line([0, y, W, y], fill=(5, 8, 18, int(130 * (1 - y / 260))))
+    img.alpha_composite(shade)
+    f1 = font(FI, 46); f2 = font(FR, 31)
     acts = [
-        (text_layer([("In every Nigerian home, there is a gateman.", f1, CREAM, 120)]), 1.0, 5.6),
-        (text_layer([("He knows everyone.  He screens every visitor.", f2, (222, 196, 160), 130),
-                     ("Nothing reaches the family without passing him first.", f2, (222, 196, 160), 178)]), 6.0, dur + 1),
+        (text_layer([("In every Nigerian home, there is a gateman.", f1, CREAM, 90)]), 1.0, 5.6),
+        (text_layer([("He knows everyone.  He screens every visitor.", f2, (235, 214, 185), 100),
+                     ("Nothing reaches the family without passing him first.", f2, (235, 214, 185), 150)]), 6.0, dur + 1),
     ]
     for layer, start, end in acts:
         a_in = fadein(t, start, 1.0)
         a_out = 1 - fadein(t, end - 0.6, 0.6) if end < dur else 1
         alpha_compose(img, layer, min(a_in, a_out))
+    # cinematic letterbox
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 30], fill=(0, 0, 0, 255))
+    d.rectangle([0, H - 30, W, H], fill=(0, 0, 0, 255))
     return img
 
 def scene_s4(t, dur):
@@ -297,7 +293,8 @@ def scene_s7(t, dur):
     lant = lantern_draw(130)
     la = fadein(t, 0.3, 1.0)
     if la > 0:
-        l2 = lant.copy(); l2.putalpha(int(255 * la))
+        l2 = lant.copy()
+        l2.putalpha(l2.getchannel('A').point(lambda v: int(v * la)))
         img.alpha_composite(l2, (W // 2 - 65, 88))
     layers = [
         (text_layer([("Gateman", font(FB, 96), INK, 250)]), 0.7),
@@ -338,7 +335,9 @@ def main():
     manifest = []
     os.makedirs(OUT, exist_ok=True)
     load_stills()
-    for name in ['s1', 's2', 's3', 's4', 's5', 's6', 's7']:
+    import sys as _sys
+    only = _sys.argv[1].split(',') if len(_sys.argv) > 1 else ['s1', 's2', 's3', 's4', 's5', 's6', 's7']
+    for name in only:
         dur = segs[name]
         nframes = int(dur * FPS)
         fn = renderers[name]

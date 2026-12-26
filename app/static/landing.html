@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateman — the guard at the gate who never sleeps</title>
+<meta name="description" content="A scam-protection agent for aging parents. Lives on a Fly.io Sprite, learns new fraud tricks every night at 2am, holds zero keys.">
+<style>
+  :root { --terra:#b4552d; --terra-dark:#8f4223; --cream:#fdf6ec; --ink:#2d2118; --amber:#e8933c; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: var(--ink); color: var(--cream); line-height: 1.65; }
+  .hero { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+          background: radial-gradient(ellipse at 50% 120%, #4a2c1a 0%, #241a12 45%, #14100c 100%); padding: 40px 22px; position: relative; overflow: hidden; }
+  .stars { position: absolute; inset: 0; pointer-events: none; }
+  .stars i { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; opacity: .5; animation: tw 3s infinite ease-in-out; }
+  @keyframes tw { 0%,100% { opacity:.55 } 50% { opacity:.12 } }
+  .lantern { font-size: 64px; filter: drop-shadow(0 0 26px rgba(232,147,60,.65)); }
+  h1 { font-size: clamp(46px, 8vw, 84px); letter-spacing: 1px; margin: 10px 0 6px; }
+  .tagline { font-style: italic; color: var(--amber); font-size: clamp(17px, 2.6vw, 23px); max-width: 640px; }
+  .cta { margin-top: 40px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .cta a { text-decoration: none; font-size: 20px; font-weight: bold; padding: 16px 34px; border-radius: 12px; font-family: inherit; }
+  .cta .primary { background: var(--terra); color: #fff; }
+  .cta .primary:hover { background: #c9683f; }
+  .cta .ghost { border: 2px solid #6b5138; color: #d9c4a5; }
+  .cta .ghost:hover { border-color: var(--amber); color: var(--amber); }
+  section { max-width: 720px; margin: 0 auto; padding: 64px 24px; }
+  h2 { font-size: 32px; margin-bottom: 18px; color: #f0dfc2; }
+  h2 em { color: var(--amber); font-style: normal; }
+  p { font-size: 18.5px; color: #d8c8b0; margin-bottom: 14px; }
+  .dark-card { background: #241a12; border: 1px solid #43301e; border-radius: 14px; padding: 24px 28px; margin: 20px 0; }
+  .duty-line { font-size: 16.5px; color: #b7a68c; border-left: 3px solid var(--amber); padding-left: 14px; margin: 10px 0; font-family: 'Courier New', monospace; }
+  .duty-line b { color: #e8c493; font-family: Georgia, serif; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 20px; }
+  @media (max-width: 640px) { .split { grid-template-columns: 1fr; } }
+  .mini { background: #1c1410; border-radius: 12px; padding: 18px 20px; border: 1px solid #3a2c1c; }
+  .mini h3 { font-size: 18px; color: var(--amber); margin-bottom: 6px; }
+  .mini p { font-size: 15.5px; color: #bfae94; margin: 0; }
+  footer { text-align: center; padding: 40px 20px 60px; color: #7a6a52; font-size: 14.5px; font-style: italic; }
+  footer a { color: #a98f68; }
+  .finalcta { text-align: center; padding: 20px 0 30px; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="stars" id="stars"></div>
+  <div class="lantern">🏮</div>
+  <h1>Gateman</h1>
+  <div class="tagline">the guard at the gate who never sleeps — even when your power does</div>
+  <div class="cta">
+    <a class="primary" href="/app">Open the gate</a>
+    <a class="ghost" href="/proof.html">the night-duty log</a>
+  </div>
+</div>
+
+<section>
+  <h2>In every Nigerian home, there is a <em>gateman</em>.</h2>
+  <p>The trusted guard at the compound gate. He knows everyone. He screens every visitor.
+     Nothing reaches the family without passing him first.</p>
+  <p>Gateman does the same for the messages that reach your parents. Paste any suspicious SMS,
+     WhatsApp message or email — or send the voice note itself — and he answers the way a patient son would:
+     in plain words, and in a warm voice she can simply listen to.</p>
+</section>
+
+<section>
+  <h2>The guard who <em>studies at night</em>.</h2>
+  <p>Every other agent is frozen the day it ships. Gateman is not. Every night at 2am, while the family sleeps,
+     his small computer wakes itself. He reads the day's fraud advisories. He learns the new tricks.
+     By morning, he knows scams that did not exist the night before.</p>
+  <div class="dark-card">
+    <div class="duty-line"><b>02:00</b> — gateman wakes himself</div>
+    <div class="duty-line"><b>02:01</b> — reading tonight's fraud advisories</div>
+    <div class="duty-line"><b>02:04</b> — extracting the new tricks…</div>
+    <div class="duty-line"><b>02:06</b> — memory updated. back to sleep. the gate stays watched.</div>
+  </div>
+  <p>This is not a render. It is the product, running tonight — <a href="/proof.html" style="color:var(--amber)">read the logbook he writes himself</a>.</p>
+</section>
+
+<section>
+  <h2>A guard with <em>nothing to steal</em>.</h2>
+  <div class="split">
+    <div class="mini"><h3>No keys inside</h3><p>Every credential lives in Fly.io's connector vault. Gateman can use them — he can never see them. Even a tricked guard has empty pockets.</p></div>
+    <div class="mini"><h3>Always awake</h3><p>He lives on a Fly.io Sprite — a small computer that sleeps when idle, wakes when needed, and never forgets. Pennies a month, day and night.</p></div>
+    <div class="mini"><h3>A warm voice</h3><p>Warnings are spoken aloud through Deepgram, because small text was never designed for our mothers' eyes.</p></div>
+    <div class="mini"><h3>A long memory</h3><p>Every trick he has ever caught lives in Pinecone. Show him a scam he has seen before — he recognizes it instantly.</p></div>
+  </div>
+</section>
+
+<div class="finalcta">
+  <div class="cta">
+    <a class="primary" href="/app">Try him — paste a scam</a>
+  </div>
+</div>
+
+<footer>
+  built with love during Fly.io Hack-mas 2026 · keys he can use but never see<br>
+  <a href="https://github.com/Afar88/gateman">source</a> · <a href="/proof.html">the night-duty log</a>
+</footer>
+
+<script>
+const s = document.getElementById('stars');
+for (let i = 0; i < 70; i++) {
+  const st = document.createElement('i');
+  st.style.left = Math.random()*100 + '%';
+  st.style.top = Math.random()*60 + '%';
+  st.style.animationDelay = (Math.random()*3) + 's';
+  s.appendChild(st);
+}
+</script>
+</body>
+</html>

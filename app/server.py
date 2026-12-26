@@ -44,8 +44,20 @@ def db():
 
 
 @app.get("/", response_class=HTMLResponse)
+async def landing():
+    static = os.path.join(os.path.dirname(__file__), "static", "landing.html")
+    return FileResponse(static)
+
+
+@app.get("/app", response_class=HTMLResponse)
 async def home():
     static = os.path.join(os.path.dirname(__file__), "static", "index.html")
+    return FileResponse(static)
+
+
+@app.get("/proof.html", response_class=HTMLResponse)
+async def proof():
+    static = os.path.join(os.path.dirname(__file__), "static", "proof.html")
     return FileResponse(static)
 
 

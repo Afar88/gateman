@@ -1,39 +1,65 @@
-# Gateman
+# 🏮 Gateman
 
 **The guard at the gate who never sleeps — even when your power does.**
 
-Gateman is a personal agent that protects your parents and grandparents from scams. In Nigerian homes, the gateman is the trusted guard at the compound gate: he knows everyone, screens every visitor, and nothing reaches the family without passing him first. Gateman does the same for the messages that reach the people you love.
+A scam-protection agent for aging parents — and the first agent that **learns new scams while you sleep**.
+
+- **Live:** [gateman-camog.sprites.app](https://gateman-camog.sprites.app) — paste a scam, watch him work
+- **Proof he studies at night:** [the night-duty log](https://gateman-camog.sprites.app/proof.html) (written by the agent himself) and [`NIGHT-DUTY.md`](NIGHT-DUTY.md) (transcribed into this repo by GitHub Actions, timestamped by GitHub)
+- **Demo film:** 79 seconds, in `video/` — narrated entirely in the product's own voice
+
+## The invention: night duty
+
+Every other agent is frozen the day it ships. Gateman is not.
+
+Every night at 2am, while the family sleeps, the sprite **wakes itself** (Fly.io Sprites automations). Gateman reads the day's fraud advisories — FTC consumer alerts, FBI IC3 — extracts the new scam tricks with his own brain, and writes them into long-term memory. By morning, he knows scams that did not exist the night before.
+
+```
+02:00 — gateman wakes himself
+02:01 — reading tonight's fraud advisories
+02:04 — extracting the new tricks…
+02:06 — memory updated. back to sleep. the gate stays watched.
+```
+
+This is not a render. It ran tonight — [read the logbook](https://gateman-camog.sprites.app/proof.html).
 
 ## The problem
 
-Every family with aging parents lives in fear of the same phone call: *"Mom wired money to someone."* Scams arrive as texts, emails, and voice notes — urgent bank alerts, fake grandchildren in trouble, too-good investment offers. Parents can't tell them apart, and their busy children can't always be there to check.
+Every family with aging parents lives in fear of the same phone call: *"Mom wired money to someone."* Scams arrive as texts, emails, and voice notes — urgent bank alerts, fake prizes, too-good investments, impersonated bank staff. Parents can't tell them apart, and their children can't always be there to check.
 
 ## How it works
 
-1. Mom receives a suspicious message — she forwards it to Gateman (paste it, forward the email, or send a voice note)
-2. Gateman reads it the way a patient, loving child would — checks it against every scam pattern it has ever seen, then explains the verdict **in plain language she understands**, with a gentle voice note she can listen to
-3. If it's a scam, Gateman remembers the pattern forever. The next time anyone in the family sees something similar, the answer comes faster
+1. Mom receives a suspicious message — paste it in, or send the **voice note itself** (scams increasingly arrive as audio)
+2. Gateman checks it against every scam pattern he has ever seen, then explains the verdict **the way a patient son would** — in plain words, and in a warm spoken voice she can simply listen to
+3. If it's a scam, Gateman remembers the pattern forever. The next time anything similar arrives, he recognizes it instantly — and tells you so
 
-## Why a Sprite
+## Why a Sprite — the sponsor is the product
 
-Gateman never sleeps, never gets impatient, and never goes dark. Power cuts, dead phones, bad internet — the things that interrupt every other protection — don't touch it. It lives on its own small computer in the cloud, always on duty, and it costs pennies because it sleeps between visitors.
-
-## Keys it can use but never see
-
-Gateman calls outside services through Sprites connectors. The keys live outside its computer entirely — even if someone tricked the agent, there is nothing to steal.
+| Sprites primitive | What it means for your mother |
+|---|---|
+| **Persistent computer** | The guard never goes dark. Power cuts, dead phones, bad internet — the things that interrupt every other protection — don't reach him. Pennies a month, sleeping between visitors. |
+| **Connectors** | *A guard with nothing to steal.* Every key lives in the connector vault outside his computer. He can use them; he can never see them. Even a prompt-injected Gateman has empty pockets. |
+| **Automations** | *The invention.* The cron that wakes him at 2am is what makes him the only agent in this hackathon that teaches itself while everyone sleeps. |
 
 ## Built with
 
-- **Fly.io Sprites** — the agent's persistent home
-- **Sprites connectors** — Deepgram (voice warnings + voice-note transcription), Pinecone (scam-pattern memory), AgentMail (forwarded emails)
-- Built during Fly.io Hack-mas 2026 (Dec 26 – Jan 1)
+- **Fly.io Sprites** — the agent's persistent home, zero ops, systemd service, public URL
+- **Sprites connectors** — Gemini (the brain), Deepgram (voice warnings out + voice-note transcription in), Pinecone (long-term scam-pattern memory)
+- **Sprites automations** — the 2am night-duty study loop
+- All free tier. Built entirely within Fly.io Hack-mas 2026 (Dec 26 – Jan 1).
 
 ## Architecture
 
 ```
-Mom's message ──▶ Gateman (Sprite) ──▶ analysis (LLM, plain-language explainer)
-                      │                       │
-                      ├─▶ Pinecone memory ◀───┘  (every scam pattern it has ever met)
-                      ├─▶ Deepgram             (speaks the verdict aloud; hears voice notes)
-                      └─▶ AgentMail            (the forward-to gateman@ inbox)
+Mom's message ──▶ Gateman (Sprite, FastAPI) ──▶ Gemini via connector — plain-language verdict
+                      │                              │
+                      ├─▶ Pinecone memory ◀──────────┘  (every trick he has ever met — semantic recall)
+                      ├─▶ Deepgram                      (speaks the verdict aloud; transcribes voice notes in)
+                      └─▶ 2am automation ──▶ study.py ──▶ FTC/IC3 feeds ──▶ new tricks ──▶ memory
 ```
+
+## Run it
+
+The deployed instance is the product — [open the gate](https://gateman-camog.sprites.app/app). To run your own: deploy `app/` to any Python 3.11+ host with `uvicorn server:app`, set `GEMINI_CONNECTOR_BASE` / `DEEPGRAM_CONNECTOR_BASE` / `PINECONE_CONNECTOR_BASE` to connector gateways (or run without them for a degraded local-memory, text-only mode). `app/study.py` is the night-duty routine — schedule it however you like; on Sprites it's one `fly sprites automations create` command.
+
+MIT licensed. Built with love in Lagos. 🇳🇬
