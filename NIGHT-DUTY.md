@@ -1,0 +1,11 @@
+# NIGHT-DUTY.md — the guard's learning journal
+
+Every night at 2am, the Gateman sprite wakes itself, reads the day's fraud
+advisories (FTC, FBI IC3), extracts the new scam tricks, and writes them into
+its long-term memory. This journal is transcribed from the sprite's own public
+logbook (`/api/duty`) by GitHub Actions — the timestamps below are written by
+the agent, the commit timestamps are written by GitHub. Neither can be faked by us.
+
+## 2026-12-26 17:09 UTC
+
+Night duty: studied the new warnings. Learned 3 new tricks.
