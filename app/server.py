@@ -101,6 +101,14 @@ async def check_voice(file: UploadFile):
     return {"transcript": text, "result": result, "audio": audio, "memory_hits": len(prior)}
 
 
+@app.get("/api/duty")
+def duty_log():
+    with closing(sqlite3.connect(DB_PATH)) as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS duty_log (ts REAL, note TEXT)")
+        rows = conn.execute("SELECT ts, note FROM duty_log ORDER BY ts DESC LIMIT 20").fetchall()
+    return [{"ts": r[0], "note": r[1]} for r in rows]
+
+
 @app.get("/api/history")
 async def history():
     with closing(db()) as conn:

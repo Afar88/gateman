@@ -1,0 +1,7 @@
+S1|Every night, across Nigeria, phones light up in the dark. Your account will be blocked. You have won a prize. Send us the code we just sent you.
+S2|The targets are always the same. Our mothers. Our fathers. The people who taught us to be careful, but who never learned what a phishing link looks like.
+S3|In every Nigerian home, there is a gateman. The guard at the compound gate. He knows everyone. He screens every visitor. Nothing reaches the family without passing him first.
+S4|So we built one. For the messages.
+S5|Paste any suspicious message, or send a voice note, and Gateman answers the way a patient son would. In plain words. And in a warm voice, so she can simply listen.
+S6|And here is what no other agent does. Every night at 2am, while the family sleeps, Gateman wakes itself. It reads the day's fraud warnings. It learns the new tricks. By morning, it knows scams that did not exist the night before.
+S7|No keys inside. Nothing to steal. Always awake. Gateman. The guard at the gate. Built on Fly.io Sprites.

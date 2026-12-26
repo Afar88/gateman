@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateman — the night-duty log</title>
+<style>
+  body { font-family: Georgia, serif; background: #1c1410; color: #f0e4d0; margin: 0; line-height: 1.6; }
+  .wrap { max-width: 700px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 34px; margin-bottom: 4px; }
+  .sub { color: #c99a5e; font-style: italic; margin-bottom: 30px; }
+  .duty { background: #2a1e14; border-left: 4px solid #e8933c; border-radius: 8px; padding: 16px 20px; margin: 14px 0; font-size: 17px; }
+  .duty small { color: #a0815e; display: block; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 15.5px; }
+  td, th { padding: 8px 10px; border-bottom: 1px solid #3a2c1e; text-align: left; }
+  .verdict-scam { color: #ff8a70; font-weight: bold; }
+  .verdict-safe { color: #7fd99a; font-weight: bold; }
+  .verdict-suspicious { color: #ffcf7d; font-weight: bold; }
+  h2 { margin-top: 36px; font-size: 22px; color: #e8c493; }
+  .back { color: #c99a5e; }
+  .lantern { font-size: 40px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lantern">🏮</div>
+  <h1>The night-duty log</h1>
+  <div class="sub">Every night at 2am, while the family sleeps, Gateman wakes itself and studies. This is the proof — written by the guard himself. <a class="back" href="/">← back to the gate</a></div>
+
+  <h2>Night duty</h2>
+  <div id="duty">reading the logbook…</div>
+
+  <h2>Recent visitors screened</h2>
+  <div id="checks"></div>
+</div>
+<script>
+fetch('/api/duty').then(r=>r.json()).then(rows => {
+  const el = document.getElementById('duty');
+  if (!rows.length) { el.innerHTML = '<div class="duty">The first night shift is tonight. Check back after 2am.</div>'; return; }
+  el.innerHTML = rows.map(r =>
+    '<div class="duty">' + r.note + '<small>' + new Date(r.ts*1000).toUTCString() + '</small></div>'
+  ).join('');
+}).catch(()=>{ document.getElementById('duty').textContent = 'the logbook is resting.'; });
+
+fetch('/api/history').then(r=>r.json()).then(rows => {
+  const el = document.getElementById('checks');
+  if (!rows.length) { el.textContent = 'No visitors yet tonight.'; return; }
+  el.innerHTML = '<table><tr><th>verdict</th><th>the message</th><th>when</th></tr>' + rows.slice(0,15).map(r =>
+    '<tr><td class="verdict-' + r.verdict + '">' + r.verdict + '</td><td>' +
+    (r.message||'').slice(0,90).replace(/</g,'&lt;') + '…</td><td>' + new Date(r.ts*1000).toUTCString().slice(5,22) + '</td></tr>'
+  ).join('') + '</table>';
+}).catch(()=>{});
+</script>
+</body>
+</html>

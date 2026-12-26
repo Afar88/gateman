@@ -23,6 +23,13 @@
   }
   .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 60px; }
   header { text-align: center; padding: 30px 0 10px; }
+  .lights { display: flex; justify-content: center; gap: 14px; margin-bottom: 6px; }
+  .lights .b { width: 9px; height: 9px; border-radius: 50%; animation: twinkle 1.6s infinite ease-in-out; }
+  .lights .c0 { background: #d44c2e; box-shadow: 0 0 8px #d44c2e; }
+  .lights .c1 { background: #2e9e5b; box-shadow: 0 0 8px #2e9e5b; animation-delay: .4s; }
+  .lights .c2 { background: #e8a93c; box-shadow: 0 0 8px #e8a93c; animation-delay: .8s; }
+  .lights .c3 { background: #4c7ed4; box-shadow: 0 0 8px #4c7ed4; animation-delay: 1.2s; }
+  @keyframes twinkle { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
   .lantern { font-size: 52px; }
   h1 { font-size: 44px; letter-spacing: 1px; margin: 6px 0 2px; }
   .tagline { font-style: italic; color: var(--terra-dark); font-size: 18px; }
@@ -51,7 +58,10 @@
     margin-top: 28px; border-radius: 14px; padding: 24px; display: none;
     border: 3px solid; background: #fff;
   }
-  .verdict-card.show { display: block; }
+  .verdict-card.show { display: block; animation: cardIn .5s ease-out; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .vbadge.stamp { animation: stampIn .45s cubic-bezier(.2,2.2,.4,1); display: inline-block; }
+  @keyframes stampIn { 0% { transform: scale(2.6); opacity: 0; } 60% { transform: scale(.92); opacity: 1; } 100% { transform: scale(1); } }
   .verdict-card.scam { border-color: var(--red); }
   .verdict-card.suspicious { border-color: var(--amber); }
   .verdict-card.safe { border-color: var(--green); }
@@ -90,6 +100,7 @@
 <body>
 <div class="wrap">
   <header>
+    <div class="lights" aria-hidden="true"><i class="b c0"></i><i class="b c1"></i><i class="b c2"></i><i class="b c3"></i><i class="b c0"></i><i class="b c1"></i><i class="b c2"></i><i class="b c3"></i><i class="b c0"></i><i class="b c1"></i><i class="b c2"></i><i class="b c3"></i><i class="b c0"></i><i class="b c1"></i></div>
     <div class="lantern">🏮</div>
     <h1>Gateman</h1>
     <div class="tagline">the guard at the gate who never sleeps — even when your power does</div>
@@ -128,7 +139,7 @@
     <div class="ex" data-ex="Good evening madam. I am calling from your bank head office. We detected a suspicious transfer of ₦200,000 from your account. To reverse it, please confirm the OTP we just sent to your phone.">The bank "helping" you</div>
   </div>
 
-  <footer>built with love during Fly.io Hack-mas 2026 · keys it can use but never see</footer>
+  <footer>built with love during Fly.io Hack-mas 2026 · keys it can use but never see · <a href="/proof.html" style="color:inherit">the night-duty log</a></footer>
 </div>
 
 <script>
@@ -170,6 +181,7 @@ function render(data) {
   const card = $('card');
   card.className = 'verdict-card show ' + v;
   $('vbadge').textContent = LABELS[v] || 'NOT SURE';
+  $('vbadge').classList.remove('stamp'); void $('vbadge').offsetWidth; $('vbadge').classList.add('stamp');
   $('vlabel').textContent = SUB[v] || '';
   $('explanation').textContent = res.explanation || '';
   $('advice').textContent = res.advice || '';
@@ -180,6 +192,7 @@ function render(data) {
   if (data.audio && data.audio.data) {
     $('player').src = 'data:audio/mpeg;base64,' + data.audio.data;
     $('audioBox').style.display = 'block';
+    $('player').play().catch(()=>{});
   } else {
     $('audioBox').style.display = 'none';
   }
@@ -189,7 +202,7 @@ function render(data) {
   card.scrollIntoView({behavior:'smooth'});
 }
 
-$('voiceBtn').onclick = async () => {
+const startFn = async () => {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({audio:true});
     const rec = new MediaRecorder(stream);
@@ -210,11 +223,13 @@ $('voiceBtn').onclick = async () => {
     };
     rec.start();
     $('voiceBtn').textContent = '⏺ Recording… tap to stop';
-    $('voiceBtn').onclick = () => { rec.stop(); $('voiceBtn').onclick = arguments.callee; location.reload(); };
+    const stopFn = () => { rec.stop(); setTimeout(()=>{ $('voiceBtn').onclick = startFn; }, 300); };
+    $('voiceBtn').onclick = stopFn;
   } catch(e) {
     alert('Microphone is not available here — paste the message text instead.');
   }
 };
+$('voiceBtn').onclick = startFn;
 </script>
 </body>
 </html>
