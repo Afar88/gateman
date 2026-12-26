@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateman — the guard at the gate who never sleeps</title>
+<style>
+  :root {
+    --terra: #b4552d;
+    --terra-dark: #8f4223;
+    --cream: #fdf6ec;
+    --ink: #2d2118;
+    --green: #2e7d4f;
+    --amber: #c07f10;
+    --red: #b3341f;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 60px; }
+  header { text-align: center; padding: 30px 0 10px; }
+  .lantern { font-size: 52px; }
+  h1 { font-size: 44px; letter-spacing: 1px; margin: 6px 0 2px; }
+  .tagline { font-style: italic; color: var(--terra-dark); font-size: 18px; }
+  .story {
+    background: #fff; border: 2px solid #ead9c2; border-radius: 14px;
+    padding: 18px 22px; margin: 24px 0; font-size: 16.5px;
+  }
+  .story em { color: var(--terra-dark); }
+  label { font-size: 18px; font-weight: bold; display: block; margin: 22px 0 8px; }
+  textarea {
+    width: 100%; min-height: 130px; font-size: 17px; padding: 14px;
+    border: 2px solid #d9c4a5; border-radius: 12px; background: #fff;
+    font-family: inherit; resize: vertical;
+  }
+  textarea:focus { outline: 3px solid #e9c9a8; border-color: var(--terra); }
+  .row { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  button.action {
+    flex: 1; min-width: 200px; font-size: 20px; font-weight: bold;
+    padding: 16px 18px; border: none; border-radius: 12px; cursor: pointer;
+    font-family: inherit;
+  }
+  #checkBtn { background: var(--terra); color: #fff; }
+  #checkBtn:hover { background: var(--terra-dark); }
+  #voiceBtn { background: #fff; color: var(--terra-dark); border: 2px solid var(--terra) !important; }
+  .verdict-card {
+    margin-top: 28px; border-radius: 14px; padding: 24px; display: none;
+    border: 3px solid; background: #fff;
+  }
+  .verdict-card.show { display: block; }
+  .verdict-card.scam { border-color: var(--red); }
+  .verdict-card.suspicious { border-color: var(--amber); }
+  .verdict-card.safe { border-color: var(--green); }
+  .verdict-card.unclear { border-color: #888; }
+  .vhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .vbadge {
+    font-size: 24px; font-weight: bold; padding: 6px 18px; border-radius: 999px; color: #fff;
+  }
+  .scam .vbadge { background: var(--red); }
+  .suspicious .vbadge { background: var(--amber); }
+  .safe .vbadge { background: var(--green); }
+  .unclear .vbadge { background: #888; }
+  .vlabel { font-size: 22px; }
+  .explanation { font-size: 19px; margin: 12px 0; }
+  .advice {
+    font-size: 18px; background: #fdf1e3; padding: 14px 16px; border-radius: 10px;
+    border-left: 5px solid var(--terra); margin: 12px 0;
+  }
+  .advice::before { content: "What to do: "; font-weight: bold; }
+  .flags { font-size: 15px; color: #666; margin-top: 10px; }
+  .flags li { margin-left: 20px; }
+  #audioBox { margin-top: 16px; display: none; }
+  #audioBox audio { width: 100%; }
+  .memory-note { font-size: 14px; color: #977; margin-top: 10px; font-style: italic; }
+  .examples { margin-top: 34px; }
+  .examples h2 { font-size: 19px; margin-bottom: 8px; }
+  .ex {
+    font-size: 14.5px; background: #fff; border: 1px solid #e5d3b8; border-radius: 10px;
+    padding: 10px 14px; margin: 8px 0; cursor: pointer; color: #555;
+  }
+  .ex:hover { border-color: var(--terra); color: var(--ink); }
+  footer { text-align: center; margin-top: 46px; font-size: 14px; color: #a08b70; font-style: italic; }
+  .spinner { display: none; text-align: center; font-size: 18px; margin-top: 20px; font-style: italic; color: var(--terra-dark); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="lantern">🏮</div>
+    <h1>Gateman</h1>
+    <div class="tagline">the guard at the gate who never sleeps — even when your power does</div>
+  </header>
+
+  <div class="story">
+    In every Nigerian home, the <em>gateman</em> is the trusted guard at the compound gate.
+    He knows everyone. He screens every visitor. Nothing reaches the family without passing him first.
+    This one does the same for the messages that reach your parents — day and night, rain or blackout.
+  </div>
+
+  <label for="msg">Paste the message your parent received:</label>
+  <textarea id="msg" placeholder="Paste the SMS, WhatsApp message, or email here — exactly as they received it…"></textarea>
+
+  <div class="row">
+    <button class="action" id="checkBtn">Check this message</button>
+    <button class="action" id="voiceBtn" title="send a voice note instead">🎙 Voice note</button>
+  </div>
+
+  <div class="spinner" id="spinner">Gateman is reading carefully…</div>
+
+  <div class="verdict-card" id="card">
+    <div class="vhead"><span class="vbadge" id="vbadge"></span><span class="vlabel" id="vlabel"></span></div>
+    <div class="explanation" id="explanation"></div>
+    <div class="advice" id="advice"></div>
+    <div class="flags" id="flags"></div>
+    <div id="audioBox"><audio id="player" controls></audio></div>
+    <div class="memory-note" id="memnote"></div>
+  </div>
+
+  <div class="examples">
+    <h2>No message at hand? Try one of these — real scam shapes, anonymized:</h2>
+    <div class="ex" data-ex="URGENT: Your BVN has been suspended due to incomplete verification. Your account will be BLOCKED within 24 hours. Click http://bit.ly/bvn-verify-now to reactivate immediately. — GTBank">The fake bank alert</div>
+    <div class="ex" data-ex="Hello dear, I am Sergeant James Miller, a US soldier stationed in Syria. I have a consignment box with $2.4 million I want to send to you for safekeeping. I only need you to pay the courier fee of $450 when it arrives.">The soldier with a fortune</div>
+    <div class="ex" data-ex="CONGRATULATIONS! Your phone number has won ₦850,000 in the MTN anniversary promo! To claim, send your full name, account number and PIN to this number within 12 hours.">The prize you never entered</div>
+    <div class="ex" data-ex="Good evening madam. I am calling from your bank head office. We detected a suspicious transfer of ₦200,000 from your account. To reverse it, please confirm the OTP we just sent to your phone.">The bank "helping" you</div>
+  </div>
+
+  <footer>built with love during Fly.io Hack-mas 2026 · keys it can use but never see</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll('.ex').forEach(el => {
+  el.onclick = () => { $('msg').value = el.dataset.ex; window.scrollTo({top:0,behavior:'smooth'}); };
+});
+
+const LABELS = {scam:'SCAM', suspicious:'BE CAREFUL', safe:'LOOKS SAFE', unclear:'NOT SURE'};
+const SUB = {
+  scam:'Do not reply. Do not send anything.',
+  suspicious:'Something is wrong here. Verify first.',
+  safe:'No danger signs found — still, stay wise.',
+  unclear:'When in doubt, treat it as dangerous.'
+};
+
+$('checkBtn').onclick = async () => {
+  const message = $('msg').value.trim();
+  if (!message) { $('msg').focus(); return; }
+  $('spinner').style.display = 'block';
+  $('card').className = 'verdict-card';
+  try {
+    const r = await fetch('/api/check', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({message, voice:true})
+    });
+    const data = await r.json();
+    render(data);
+  } catch(e) {
+    $('explanation').textContent = 'The connection stumbled. Please try once more.';
+    $('card').className = 'verdict-card unclear show';
+  }
+  $('spinner').style.display = 'none';
+};
+
+function render(data) {
+  const res = data.result || {};
+  const v = res.verdict || 'unclear';
+  const card = $('card');
+  card.className = 'verdict-card show ' + v;
+  $('vbadge').textContent = LABELS[v] || 'NOT SURE';
+  $('vlabel').textContent = SUB[v] || '';
+  $('explanation').textContent = res.explanation || '';
+  $('advice').textContent = res.advice || '';
+  const flags = res.red_flags || [];
+  $('flags').innerHTML = flags.length
+    ? '<b>Warning signs seen:</b><ul>' + flags.map(f=>'<li>'+f+'</li>').join('') + '</ul>'
+    : '';
+  if (data.audio && data.audio.data) {
+    $('player').src = 'data:audio/mpeg;base64,' + data.audio.data;
+    $('audioBox').style.display = 'block';
+  } else {
+    $('audioBox').style.display = 'none';
+  }
+  $('memnote').textContent = data.memory_hits > 0
+    ? 'Gateman recognized ' + data.memory_hits + ' trick' + (data.memory_hits>1?'s':'') + ' like this from before.'
+    : '';
+  card.scrollIntoView({behavior:'smooth'});
+}
+
+$('voiceBtn').onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const rec = new MediaRecorder(stream);
+    const chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t=>t.stop());
+      $('voiceBtn').textContent = '🎙 Voice note';
+      $('spinner').style.display = 'block';
+      const blob = new Blob(chunks, {type:'audio/webm'});
+      const fd = new FormData();
+      fd.append('file', blob, 'voice.webm');
+      const r = await fetch('/api/check-voice', {method:'POST', body: fd});
+      const data = await r.json();
+      if (data.transcript) $('msg').value = data.transcript;
+      render(data);
+      $('spinner').style.display = 'none';
+    };
+    rec.start();
+    $('voiceBtn').textContent = '⏺ Recording… tap to stop';
+    $('voiceBtn').onclick = () => { rec.stop(); $('voiceBtn').onclick = arguments.callee; location.reload(); };
+  } catch(e) {
+    alert('Microphone is not available here — paste the message text instead.');
+  }
+};
+</script>
+</body>
+</html>
