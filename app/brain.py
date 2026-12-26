@@ -54,7 +54,18 @@ def analyze_message(text: str, prior_patterns=None) -> dict:
         prior = f"You have seen these similar scam patterns before:\n{lines}\n"
 
     prompt = PROMPT.format(prior=prior, message=text)
-    raw = _call_gemini(prompt)
+    try:
+        raw = _call_gemini(prompt)
+    except Exception:
+        return {
+            "verdict": "unclear",
+            "confidence": 0.0,
+            "explanation": "I am a little overwhelmed just now — many people are asking me questions at once. Please try again in one minute; I will be right here at the gate.",
+            "advice": "Until someone checks it, do not reply, do not click any link, and do not send money.",
+            "red_flags": [],
+            "scam_type": "",
+            "voice_summary": "I am a little overwhelmed just now. Please try again in one minute. Until then, do not reply and do not send any money.",
+        }
     return _parse(raw)
 
 
@@ -76,9 +87,20 @@ def _call_gemini(prompt: str) -> str:
             headers={"Content-Type": "application/json", "x-goog-api-key": LOCAL_KEY},
         )
 
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.loads(resp.read())
-    return data["candidates"][0]["content"]["parts"][0]["text"]
+    import time as _time
+    last_err = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read())
+            return data["candidates"][0]["content"]["parts"][0]["text"]
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code == 429 and attempt < 2:
+                _time.sleep(18 * (attempt + 1))
+                continue
+            raise
+    raise last_err
 
 
 def _parse(raw: str) -> dict:

@@ -13,7 +13,7 @@ import urllib.request
 from contextlib import closing
 
 PINECONE_CONNECTOR_BASE = os.environ.get("PINECONE_CONNECTOR_BASE", "")
-PINECONE_INDEX = os.environ.get("PINECONE_INDEX", "gateman-patterns")
+PINECONE_INDEX = os.environ.get("PINECONE_INDEX", "gateman-memory768")
 PINECONE_NS = os.environ.get("PINECONE_NS", "scams")
 DB_PATH = os.environ.get("GATEMAN_DB", "/home/sprite/gateman-data/gateman.db")
 
@@ -23,10 +23,15 @@ class ScamMemory:
         """Return prior scam patterns resembling this message."""
         if PINECONE_CONNECTOR_BASE:
             try:
-                return self._pinecone_search(text)
+                hits = self._pinecone_search(text)
+                if hits:
+                    return hits
             except Exception:
                 pass
-        return self._local_search(text)
+        try:
+            return self._local_search(text)
+        except Exception:
+            return []
 
     def remember(self, text: str, result: dict) -> None:
         kind = result.get("scam_type") or result.get("verdict", "unknown")
@@ -36,7 +41,10 @@ class ScamMemory:
                 self._pinecone_upsert(text, kind, summary)
             except Exception:
                 pass
-        os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+        try:
+            os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+        except Exception:
+            return
         with closing(sqlite3.connect(DB_PATH)) as conn:
             conn.execute(
                 "CREATE TABLE IF NOT EXISTS patterns(id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, kind TEXT, summary TEXT, excerpt TEXT)"
@@ -77,7 +85,7 @@ class ScamMemory:
             "namespace": PINECONE_NS,
         }).encode()
         host = self._index_host()
-        req = urllib.request.Request(f"{host}/query", data=body, headers={"Content-Type": "application/json"})
+        req = urllib.request.Request(f"{host}/indexes/{PINECONE_INDEX}/query", data=body, headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = json.loads(resp.read())
         return [
@@ -98,7 +106,7 @@ class ScamMemory:
             "namespace": PINECONE_NS,
         }).encode()
         host = self._index_host()
-        req = urllib.request.Request(f"{host}/vectors/upsert", data=body, headers={"Content-Type": "application/json"})
+        req = urllib.request.Request(f"{host}/indexes/{PINECONE_INDEX}/vectors/upsert", data=body, headers={"Content-Type": "application/json"})
         urllib.request.urlopen(req, timeout=30).read()
 
     def _embed(self, text: str) -> list:
@@ -123,9 +131,6 @@ class ScamMemory:
         return data["embedding"]["values"]
 
     def _index_host(self) -> str:
-        # The connector gateway proxies pinecone.io; index host resolution is
-        # done once and cached in env for the life of the process.
-        cached = os.environ.get("PINECONE_INDEX_HOST", "")
-        if cached:
-            return f"{PINECONE_CONNECTOR_BASE.rstrip('/')}/proxied/{cached}" if not cached.startswith("http") else cached
+        # The connector gateway normalizes Pinecone control+data planes behind
+        # one base URL; index selection happens in the request path.
         return PINECONE_CONNECTOR_BASE.rstrip("/")
