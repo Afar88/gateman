@@ -1,0 +1,49 @@
+name: night-duty journal
+
+on:
+  schedule:
+    - cron: '0 2 * * *'   # 2am UTC — after Gateman's 1am UTC study shift
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  transcribe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the guard's public logbook
+        run: |
+          curl -fsS --max-time 60 https://gateman-camog.sprites.app/api/duty -o duty.json || echo '[]' > duty.json
+          python3 - <<'PYEOF'
+          import json, datetime
+          try:
+              rows = json.load(open('duty.json'))
+          except Exception:
+              rows = []
+          lines = ["# NIGHT-DUTY.md — the guard's learning journal",
+                   "",
+                   "Every night at 2am, the Gateman sprite wakes itself, reads the day's fraud",
+                   "advisories (FTC, FBI IC3), extracts the new scam tricks, and writes them into",
+                   "its long-term memory. This journal is transcribed from the sprite's own public",
+                   "logbook (`/api/duty`) by GitHub Actions — the timestamps below are written by",
+                   "the agent, the commit timestamps are written by GitHub. Neither can be faked by us.",
+                   ""]
+              if not rows:
+                  lines.append("_The logbook is quiet — either the sprite is sleeping off-duty or no shift has run yet._")
+              for r in rows:
+                  ts = datetime.datetime.utcfromtimestamp(r["ts"]).strftime("%Y-%m-%d %H:%M UTC")
+                  lines.append(f"## {ts}")
+                  lines.append("")
+                  lines.append(r["note"])
+                  lines.append("")
+              open("NIGHT-DUTY.md","w").write("\n".join(lines))
+          PYEOF
+      - name: Commit if the journal changed
+        run: |
+          git config user.name "gateman-bot"
+          git config user.email "gateman-bot@users.noreply.github.com"
+          git add NIGHT-DUTY.md
+          git diff --cached --quiet || git commit -m "night duty: $(date -u +%Y-%m-%d) journal transcription"
+          git push
