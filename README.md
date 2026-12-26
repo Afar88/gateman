@@ -6,7 +6,29 @@ A scam-protection agent for aging parents — and the first agent that **learns 
 
 - **Live:** [gateman-camog.sprites.app](https://gateman-camog.sprites.app) — paste a scam, watch him work
 - **Proof he studies at night:** [the night-duty log](https://gateman-camog.sprites.app/proof.html) (written by the agent himself) and [`NIGHT-DUTY.md`](NIGHT-DUTY.md) (transcribed into this repo by GitHub Actions, timestamped by GitHub)
-- **Demo film:** 79 seconds, in `video/` — narrated entirely in the product's own voice
+- **Demo film:** [watch the 79-second film](docs/gateman-demo.mp4) — narrated entirely in the product's own voice. Also on the [launch thread on X](https://x.com/aviehub/status/2136903635493921115)
+
+## For the judges: two minutes with Gateman
+
+**1. Open the gate** — [gateman-camog.sprites.app](https://gateman-camog.sprites.app) — the landing page tells you the story, then *Open the gate* takes you into the app.
+
+**2. Paste a scam** — or tap one of the four preloaded real scam shapes (fake bank alert, the soldier with $2.4M, the prize win, the OTP fraud). The fake GTBank alert is the classic.
+
+![the app at rest](docs/img/ui-home.png)
+
+**3. Watch the verdict land** — a clear stamp, a plain-words explanation written the way a patient son would explain it to his mother — and a **play button that speaks the warning aloud** in a warm voice (Deepgram).
+
+![a verdict: scam](docs/img/ui-verdict.png)
+
+**4. Check his memory** — paste a *similar but reworded* scam. Gateman tells you he has seen this trick before. That recall is Pinecone — every scam he has ever met, searchable by meaning.
+
+![verdict card with a memory hit](docs/img/ui-card.png)
+
+**5. Read his night-duty logbook** — [proof.html](https://gateman-camog.sprites.app/proof.html) — entries written by the agent himself at 2am, then transcribed into [`NIGHT-DUTY.md`](NIGHT-DUTY.md) by GitHub Actions, so every learning night carries a timestamp nobody can fake.
+
+![the night-duty log](docs/img/ui-proof.png)
+
+Everything you just touched runs on one Sprite: the app, the memory, the voice, the night shift — and not a single key exists inside the machine.
 
 ## The invention: night duty
 
