@@ -2,7 +2,7 @@ name: night-duty journal
 
 on:
   schedule:
-    - cron: '0 2 * * *'   # 2am UTC — after Gateman's 1am UTC study shift
+    - cron: '13 2,3,4,5,6 * * *'   # five tries a night — GitHub cron is best-effort, one landing is enough
   workflow_dispatch:
 
 permissions:
