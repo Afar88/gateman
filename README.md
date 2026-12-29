@@ -6,7 +6,7 @@ A scam-protection agent for aging parents — and the first agent that **learns 
 
 - **Live:** [gateman-camog.sprites.app](https://gateman-camog.sprites.app) — paste a scam, watch him work
 - **Proof he studies at night:** [the night-duty log](https://gateman-camog.sprites.app/proof.html) (written by the agent himself) and [`NIGHT-DUTY.md`](NIGHT-DUTY.md) (transcribed into this repo by GitHub Actions, timestamped by GitHub)
-- **Demo film:** [watch the 79-second film](docs/gateman-demo.mp4) — narrated entirely in the product's own voice. Also on the [launch thread on X](https://x.com/aviehub/status/2136903635493921115)
+- **Demo film:** [watch the 79-second film on YouTube](https://www.youtube.com/watch?v=vzDXEKDPDtU) — narrated entirely in the product's own voice. Also on the [launch thread on X](https://x.com/aviehub/status/2136903635493921115)
 
 ## For the judges: two minutes with Gateman
 
