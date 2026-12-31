@@ -1,8 +1,12 @@
+<div align="center">
+
 # 🏮 Gateman
 
 **The guard at the gate who never sleeps — even when your power does.**
 
-A scam-protection agent for aging parents — and the first agent that **learns new scams while you sleep**.
+*A scam-protection agent for aging parents — and the first agent that **learns new scams while you sleep**.*
+
+</div>
 
 - **Live:** [gateman-camog.sprites.app](https://gateman-camog.sprites.app) — paste a scam, watch him work
 - **Proof he studies at night:** [the night-duty log](https://gateman-camog.sprites.app/proof.html) (written by the agent himself) and [`NIGHT-DUTY.md`](NIGHT-DUTY.md) (transcribed into this repo by GitHub Actions, timestamped by GitHub)
